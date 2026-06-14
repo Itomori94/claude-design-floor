@@ -388,9 +388,25 @@ ls ~/.claude/skills/claude-design-floor/SKILL.md
 ls ~/.agents/skills/claude-design-floor/SKILL.md
 ```
 
-### Start a session
+### Start a session (Claude Code)
 
 Begin a **fresh** session after install. Then either let the agent pick it up from a design brief automatically, or force it:
+
+```
+"use the claude-design-floor skill and design …"
+```
+
+## 🤖 Using with ChatGPT, Gemini, OpenCode, Codex
+
+Unlike Claude Code, most chat interfaces (like ChatGPT or Gemini) do not automatically read hidden folders or multiple files. If you just upload the ZIP file, they will ignore the core rules and generate generic "AI slop".
+
+To fix this, we have provided a **flattened** version of the entire skill.
+
+1. Open `UNIVERSAL-PROMPT.md` (included in the zip).
+2. Copy its entire contents.
+3. Paste it as a **System Prompt**, **Custom Instruction**, or simply as the first message in your chat along with your brief.
+
+This forces the model to read all the anti-slop rules, layout bans, and quality checks upfront, guaranteeing the same premium output.
 
 ```
 "use the claude-design-floor skill and design …"
