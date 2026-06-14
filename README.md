@@ -358,34 +358,25 @@ The rules above are easier to internalize as concrete before/after pairs.
 A skill is a folder with `SKILL.md` at its root, placed in a skills directory.
 You don't pass the folder to the agent in chat — it is loaded automatically at session start.
 
-### Global install (all projects)
+### Which ZIP to choose?
+
+We provide two packages depending on your AI environment:
+
+1. **`claude-design-floor.zip` (Standard)** — Optimized for Claude Code. The rules are split into modular files (`references/*.md`) so the agent only reads them when needed, saving tokens and context window space.
+2. **`claude-design-floor-universal.zip` (Universal)** — For ChatGPT, Cursor, Gemini, Perplexity, or OpenCode. The entire set of rules is flattened into a single massive `SKILL.md` file (over 50KB). This guarantees external models read ALL the anti-slop rules upfront without needing to traverse a file system.
+
+### Install Standard (Claude Code)
 
 ```bash
 unzip claude-design-floor.zip -d ~/.claude/skills/
 ```
 
-### Per-project install
+### Install Universal (Cursor, Aider, OpenCode)
+
+Extract the universal zip into your project's agent rules directory (or wherever your tool looks for context files):
 
 ```bash
-mkdir -p .claude/skills && unzip claude-design-floor.zip -d .claude/skills/
-```
-
-### Alternative skill paths
-
-If you use a custom skill directory (e.g. `~/.agents/skills/`):
-
-```bash
-unzip claude-design-floor.zip -d ~/.agents/skills/
-```
-
-### Verify the path
-
-The entry point must be exactly `…/skills/claude-design-floor/SKILL.md` with no double folder nesting:
-
-```bash
-ls ~/.claude/skills/claude-design-floor/SKILL.md
-# or
-ls ~/.agents/skills/claude-design-floor/SKILL.md
+unzip claude-design-floor-universal.zip -d .cursor/rules/
 ```
 
 ### Start a session (Claude Code)
@@ -396,17 +387,23 @@ Begin a **fresh** session after install. Then either let the agent pick it up fr
 "use the claude-design-floor skill and design …"
 ```
 
-## 🤖 Using with ChatGPT, Gemini, OpenCode, Codex
+## 🤖 Using with ChatGPT, Gemini, Perplexity
 
-Unlike Claude Code, most chat interfaces (like ChatGPT or Gemini) do not automatically read hidden folders or multiple files. If you just upload the ZIP file, they will ignore the core rules and generate generic "AI slop".
+Unlike Claude Code, most chat interfaces do not automatically read hidden folders or multiple files. If you just upload the standard ZIP file, they will ignore the core rules and generate generic "AI slop".
 
-To fix this, we have provided a **flattened** version of the entire skill.
-
-1. Open `UNIVERSAL-PROMPT.md` (included in the zip).
+### For ChatGPT / Gemini
+1. Open the `claude-design-floor-universal` folder and open the `SKILL.md` file.
 2. Copy its entire contents.
 3. Paste it as a **System Prompt**, **Custom Instruction**, or simply as the first message in your chat along with your brief.
 
-This forces the model to read all the anti-slop rules, layout bans, and quality checks upfront, guaranteeing the same premium output.
+### For Perplexity (Spaces / Collections)
+Perplexity searches the web by default and uses RAG for files, which can cause it to "forget" strict design bans. To fix this:
+1. Create a new **Collection (Space)** in Perplexity.
+2. Upload the universal `SKILL.md` file to the collection.
+3. Set the AI Prompt for the collection to:
+   > *"You are an expert UI developer. DO NOT search the web. I have attached a 'SKILL.md' file which contains the strict 'Claude Design Floor' rules. Before writing any code, you MUST retrieve and read all layout bans, anti-slop rules, and the 8 Floor requirements from that file. Your only task is to output the final design as a single, complete HTML code block with embedded CSS/JS. Obey the P0/P1 rules strictly."*
+
+This forces the model to read all the anti-slop rules and quality checks upfront, guaranteeing the same premium output.
 
 ```
 "use the claude-design-floor skill and design …"
